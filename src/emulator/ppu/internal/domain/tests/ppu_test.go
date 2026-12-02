@@ -554,3 +554,54 @@ func TestShouldResetValueOfVRegisterByCopingTRegister(t *testing.T) {
 		t.Errorf("Expected v to be reseted on dot 257, got %b", ppu.GetV())
 	}
 }
+
+func TestShouldNotIncrementCoarseXBetweenDots258And320(t *testing.T) {
+	const initial_value = 0b101_00_00000_00001
+	const expected_value = 0b101_00_00001_00001 //coarseX reseted; incremented coarseY by 1
+
+	ppu := domain.NewPPU()
+	ppu.SetVDirectly(initial_value)
+	ppu.SetTDirectly(initial_value)
+
+	for range 257 {
+		ppu.MoveToNextDot()
+	}
+
+	if ppu.GetV() != expected_value {
+		t.Errorf("Expected v to be reseted on dot 257, got %b", ppu.GetV())
+	}
+
+	for range 62 {
+		ppu.MoveToNextDot()
+	}
+
+	if ppu.GetV() != expected_value {
+		t.Errorf("Expected v not to be incremented from dots 258-320, got %b", ppu.GetV())
+	}
+}
+
+func TestShouldStartToIncrementCoarseXAgainFromDot321AndBeyond(t *testing.T) {
+	const initial_value = 0b101_00_00000_00001
+	const expected_value = 0b101_00_00001_00001               //coarseX reseted; incremented coarseY by 1
+	const expected_value_after_16_dots = 0b101_00_00001_00011 //coarseX incremented by 1
+
+	ppu := domain.NewPPU()
+	ppu.SetVDirectly(initial_value)
+	ppu.SetTDirectly(initial_value)
+
+	for range 320 {
+		ppu.MoveToNextDot()
+	}
+
+	if ppu.GetV() != expected_value {
+		t.Errorf("Expected v to be reseted on dot 257, got %b", ppu.GetV())
+	}
+
+	for range 16 {
+		ppu.MoveToNextDot()
+	}
+
+	if ppu.GetV() != expected_value_after_16_dots {
+		t.Errorf("Expected v not to be incremented from dots 258-320, got %b", ppu.GetV())
+	}
+}

@@ -8,6 +8,8 @@ const (
 	MAX_VISIBLE_SCANLINES    = 240
 	INITIAL_V_BLANK_SCANLINE = 241
 	LAST_V_BLANK_SCANLINE    = 261
+	START_OAM_DOT            = 258
+	END_OAM_DOT              = 320
 )
 
 const (
@@ -59,7 +61,7 @@ func (p *PPU) MoveToNextDot() {
 
 	p.handleCoarseXReset()
 
-	//TODO: handle specifics non-visible dots
+	//TODO: handle specifics non-visible dots for oam
 
 	p.handleCoarseXIncrement()
 	p.handleCoarseYIncrementAtEndOfScanline()
@@ -74,6 +76,10 @@ func (p *PPU) handleCoarseXReset() {
 }
 
 func (p *PPU) handleCoarseXIncrement() {
+	if p.dot >= START_OAM_DOT && p.dot <= END_OAM_DOT {
+		return
+	}
+
 	if p.dot%8 == 0 {
 		if p.GetCoarseX() == 31 {
 			p.flipHNametable()
