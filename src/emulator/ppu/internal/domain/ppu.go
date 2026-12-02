@@ -3,6 +3,7 @@ package domain
 const (
 	MAX_DOTS_PER_SCANLINE    = 341
 	MAX_VISIBLE_DOTS         = 256
+	RESET_V_DOT              = 257
 	MAX_SCANLINES            = 262
 	MAX_VISIBLE_SCANLINES    = 240
 	INITIAL_V_BLANK_SCANLINE = 241
@@ -56,7 +57,10 @@ func (p *PPU) MoveToNextDot() {
 		p.scanline = (p.scanline + 1) % MAX_SCANLINES
 	}
 
-	//TODO: reset v with t on dot 257
+	if p.dot == RESET_V_DOT {
+		p.copyCoarseXFromTtoV()
+	}
+
 	//TODO: handle specifics non-visible dots
 
 	if p.dot%8 == 0 {
@@ -123,6 +127,10 @@ func (p *PPU) GetFrameBuffer() *PPUFrameBuffer {
 
 func (p *PPU) SetVDirectly(v uint16) {
 	p.v = v
+}
+
+func (p *PPU) SetTDirectly(t uint16) {
+	p.t = t
 }
 
 func (p *PPU) GetV() uint16 {
@@ -251,6 +259,12 @@ func (p *PPU) flipHNametable() {
 
 func (p *PPU) clearCoarseX() {
 	p.v ^= (p.v & 0b11111)
+}
+
+func (p *PPU) copyCoarseXFromTtoV() {
+	const coarse_x_mask uint16 = 0b1_00000_11111
+	p.v = p.v ^ (p.v & coarse_x_mask)
+	p.v |= (p.t & coarse_x_mask)
 }
 
 //TODO: implement increment in x and y coarse

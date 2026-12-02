@@ -531,3 +531,26 @@ func TestShouldIncrementCoarseYAfter256Dots(t *testing.T) {
 		t.Errorf("Expected coarseX to be 0, got %d", ppu.GetCoarseX())
 	}
 }
+
+func TestShouldResetValueOfVRegisterByCopingTRegister(t *testing.T) {
+	const initial_value = 0b101_00_00000_00001
+	const expected_value = 0b101_00_00001_00001 //coarseX reseted; incremented coarseY by 1
+
+	ppu := domain.NewPPU()
+	ppu.SetVDirectly(initial_value)
+	ppu.SetTDirectly(initial_value)
+
+	for range 256 {
+		ppu.MoveToNextDot()
+	}
+
+	if ppu.GetV() == initial_value {
+		t.Errorf("Expected v not to be reseted on dot 256, got %b", ppu.GetV())
+	}
+
+	ppu.MoveToNextDot() // Move to dot 257, where v should be reseted
+
+	if ppu.GetV() != expected_value {
+		t.Errorf("Expected v to be reseted on dot 257, got %b", ppu.GetV())
+	}
+}
