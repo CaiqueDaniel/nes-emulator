@@ -57,12 +57,23 @@ func (p *PPU) MoveToNextDot() {
 		p.scanline = (p.scanline + 1) % MAX_SCANLINES
 	}
 
-	if p.dot == RESET_V_DOT {
-		p.copyCoarseXFromTtoV()
-	}
+	p.handleCoarseXReset()
 
 	//TODO: handle specifics non-visible dots
 
+	p.handleCoarseXIncrement()
+	p.handleCoarseYIncrementAtEndOfScanline()
+
+	p.bgLayer.ShiftRegisters()
+}
+
+func (p *PPU) handleCoarseXReset() {
+	if p.dot == RESET_V_DOT {
+		p.copyCoarseXFromTtoV()
+	}
+}
+
+func (p *PPU) handleCoarseXIncrement() {
 	if p.dot%8 == 0 {
 		if p.GetCoarseX() == 31 {
 			p.flipHNametable()
@@ -71,12 +82,12 @@ func (p *PPU) MoveToNextDot() {
 			p.v++
 		}
 	}
+}
 
+func (p *PPU) handleCoarseYIncrementAtEndOfScanline() {
 	if p.dot%MAX_VISIBLE_DOTS == 0 {
 		p.v += 32
 	}
-
-	p.bgLayer.ShiftRegisters()
 }
 
 func (p *PPU) GetScanline() uint16 {
