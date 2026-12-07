@@ -33,9 +33,8 @@ func TestShouldRenderGraphics(t *testing.T) {
 
 	memory.Write(vram_nametable_address, 0x0)
 	memory.Write(initial_palette_address, 0x01)
-	memory.Write(initial_palette_address+1, 0x01)
-	memory.Write(initial_palette_address+2, 0x09)
-	memory.Write(initial_palette_address+3, 0x1A)
+	memory.Write(initial_palette_address+1, 0x09)
+	memory.Write(initial_palette_address+2, 0x1A)
 
 	for i := 0; i <= domain.MAX_VISIBLE_SCANLINES; i++ {
 		for y := 0; y < domain.MAX_DOTS_PER_SCANLINE; y++ {
@@ -57,9 +56,9 @@ func TestShouldRenderGraphics(t *testing.T) {
 		t.Errorf("Expected image buffer to be rendered, but it was nil")
 	}
 
-	var chunks []uint32 = screen.GetImageBuffer()[0][8:12]
+	var chunks []uint32 = screen.GetImageBuffer()[0][7:11]
 
-	if slices.Compare(chunks, []uint32{0x0000FC, 0x0000FC, 0x0000FC, 0x007800}) != 4 {
+	if slices.Compare(chunks, []uint32{0x0000FC, 0x0000FC, 0x0000FC, 0x007800}) != 0 {
 		t.Errorf("Pixels rendered different from expected; got %X, %X, %X, %X", chunks[0], chunks[1], chunks[2], chunks[3])
 	}
 }

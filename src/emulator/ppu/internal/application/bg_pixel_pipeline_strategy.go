@@ -35,10 +35,9 @@ func (s *BGPixelPipelineStrategy) FetchPixel(ppu *domain.PPU) uint32 {
 	case ppu.GetDot()%TOTAL_PIPELINE_CYCLES == FETCH_HIGH_PATTERN_BYTE:
 		ppu.SetHighBgPatternLatch(s.GetHighPatternByte(ppu))
 		ppu.LoadBgShiftRegistersFromLatches()
-		return s.FetchColor(ppu)
 	}
 
-	return 0x0
+	return s.FetchColor(ppu)
 }
 
 func (s *BGPixelPipelineStrategy) GetTileIndex(ppu *domain.PPU) byte {
